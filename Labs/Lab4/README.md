@@ -2,9 +2,13 @@
 
 ## 1. Overview & Context
 
+- **Institution**: University of Technology, Jamaica — School of Computing & Information Technology (SCIT)
+- **Module**: Computer Security — Lab 4: Using Proxychains for Anonymous Hacking
 - **Theme**: Anonymity, Traffic Redirection & Network Privacy
-- **Target OS**: Kali Linux (VirtualBox VM or VMware)
-- **Primary Tools**: Proxychains (`proxychains4`), Tor Service (`tor`), DNS Leak Testing utilities
+- **Target OS**: Kali Linux (`kali-linux-2026.3-virtualbox-amd64` in VirtualBox, Single-VM Setup)
+- **Primary Tools**: Proxychains (`proxychains4`), Tor Service (`tor`), `curl`, `whois`, `nslookup` (`dnsutils`), Firefox ESR, `lynx`
+- **Source Handout**: [`Lab 4_ Proxychains for Anonymous Hacking.docx.pdf`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab4/Lab%204_%20Proxychains%20for%20Anonymous%20Hacking.docx.pdf)
+- **Deliverables Folder**: [`Labs/Lab4/Deliverables/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab4/Deliverables/) ([`lab4_notes_template.md`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab4/Deliverables/lab4_notes_template.md))
 
 Proxychains is an open-source tool that intercepts TCP traffic from any command-line program and redirects it through user-defined proxy servers (such as SOCKS4, SOCKS5, HTTP, and the Tor onion routing network). It is widely used by penetration testers and red teamers to obfuscate source IP addresses, bypass firewall egress rules, and evade Intrusion Detection/Prevention Systems (IDS/IPS).
 
@@ -268,11 +272,14 @@ proxychains4 nslookup google.com
 
 ## 7. Required Deliverables Checklist
 
-To receive full credit for Lab 4, prepare and submit:
+Save all screenshots in [`Labs/Lab4/Deliverables/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab4/Deliverables/) and log your outputs in [`lab4_notes_template.md`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab4/Deliverables/lab4_notes_template.md):
 
-- [ ] **Screenshots**:
-  1. Terminal output showing `grep -v "^#" /etc/proxychains4.conf` verifying `dynamic_chain`, `proxy_dns`, and `socks5 127.0.0.1 9050`.
-  2. Side-by-side or sequential comparison of `curl ifconfig.me` (direct) vs `proxychains4 curl ifconfig.me` (proxied IP).
-  3. Browser screenshot of `dnsleaktest.com` showing an anonymous Tor exit node IP address.
-  4. Terminal output of `proxychains4 whois example.com` showing active `|S-chain|` logs.
-- [ ] **Completed Discussion Answers**: Full written responses to the 9 lab questions in Section 6.
+- [ ] `01_task1_task2_install_verify.png` — **Phase 1 (Tasks 1 & 2)**: Terminal showing `proxychains4` and `tor` installation and `proxychains4 --help`.
+- [ ] `02_task3_proxychains_conf.png` — **Phase 1 (Task 3)**: Output of `grep -v "^#" /etc/proxychains4.conf | grep -v "^$"` verifying `dynamic_chain`, `proxy_dns`, and `socks5 127.0.0.1 9050`.
+- [ ] `03_task4_tor_status_and_baseline_ip.png` — **Phase 1 (Task 4A)**: `service tor status` active + direct browser visit to `https://dnsleaktest.com` showing original IP and country.
+- [ ] `04_task4_proxied_dnsleaktest.png` — **Phase 1 (Task 4B)**: Firefox launched via `proxychains firefox https://dnsleaktest.com` showing foreign Tor Exit Node IP and Standard DNS test results.
+- [ ] `05_task5_proxychains_whois.png` — **Phase 1 (Task 5)**: Terminal output of `proxychains4 whois example.com` showing `|DNS-request|`, `|S-chain|-<>-127.0.0.1:9050`, and IANA WHOIS record.
+- [ ] `06_phase2_curl_and_nslookup_leak_check.png` — **Phase 2 (Activity 1)**: Terminal comparison of `curl ifconfig.me` vs. `proxychains curl ifconfig.me` and `nslookup google.com` vs. `proxychains nslookup google.com`.
+- [ ] `07_phase2_tor_identity_rotation.png` — **Phase 2 (Activity 2)**: Terminal output of `sudo service tor restart` followed by `proxychains curl ifconfig.me` proving the exit IP rotated to a new Tor node.
+- [ ] `08_phase2_coveryourtracks_fingerprint.png` — **Phase 2 (Activity 3)**: Firefox via Proxychains on `https://coveryourtracks.eff.org` displaying screen size, fonts, browser version, and OS clues.
+- [ ] **Completed Discussion Answers**: Full written responses to the Phase 2 discussion prompts and the 9 lab questions in Task 6.

@@ -9,9 +9,9 @@ Welcome to the **Computer Security Labs** master repository. This repository con
 | Lab Directory                                                                      | Topic & Title                                | Primary Target / Environment          | Key Tools & Dependencies                                                         | Status |
 |:---------------------------------------------------------------------------------- |:-------------------------------------------- |:------------------------------------- |:-------------------------------------------------------------------------------- |:------:|
 | [`Labs/Lab1/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab1/README.md) | **Digital Self-Defense (The Citadel)**       | Windows 10/11 Host                    | Sandboxie-Plus, KeePass, VeraCrypt, Privacy Badger, Python                       | ✓      |
-| [`Labs/Lab2/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab2/README.md) | **Password Cracking (Win, Linux & ZIP)**     | Kali Linux, Windows 10, Ubuntu VMs    | John the Ripper, Impacket (`secretsdump`), `unshadow`, `zip2john`, `rockyou.txt` | ◧      |
+| [`Labs/Lab2/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab2/README.md) | **Password Cracking (Win, Linux & ZIP)**     | Kali Linux, Windows 10, Ubuntu VMs    | John the Ripper, Impacket (`secretsdump`), `unshadow`, `zip2john`, `rockyou.txt` | ✓      |
 | [`Labs/Lab3/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab3/README.md) | **SQL Injection (SQLi) with DVWA**           | VirtualBox / Docker (DVWA Low)        | Web Browser, MySQL / MariaDB, Information Schema, PHP                            | ▢      |
-| [`Labs/Lab4/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab4/README.md) | **Proxychains for Anonymous Hacking**        | Kali Linux VM                         | `proxychains4`, `tor`, `whois`, `curl`, `firefox-esr`                            | ▢      |
+| [`Labs/Lab4/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab4/README.md) | **Proxychains for Anonymous Hacking**        | Kali Linux VM                         | `proxychains4`, `tor`, `whois`, `curl`, `firefox-esr`                            | ✓      |
 | [`Labs/Lab5/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab5/README.md) | **Social Engineering & Phishing Simulation** | Kali Linux VM & Client VM (Host-Only) | Social Engineering Toolkit (`setoolkit`), Apache, Browser                        | ▢      |
 | [`Labs/Lab6/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab6/README.md) | **Asymmetric Encryption using RSA**          | Host / `.venv` Python 3               | Python 3, `pycryptodome` (PKCS1_OAEP, SHA-256, PKCS1_v1.5)                       | ▢      |
 
@@ -97,11 +97,11 @@ All tools and environment requirements are documented in the [Tools Directory Ca
 
 ### [Lab 4: Using Proxychains for Anonymous Hacking](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab4/README.md)
 
-- **Core Concept**: Network anonymization, TCP socket hooking via `LD_PRELOAD`, Tor SOCKS5 chaining, DNS leaks, browser fingerprinting.
-- **Execution**: Configure `/etc/proxychains4.conf` (`dynamic_chain`, `proxy_dns`, `socks5 127.0.0.1 9050`). Start Tor daemon. Verify IP spoofing with `dnsleaktest.com` and run anonymous `whois`.
-- **Required Deliverables**:
-  - Screenshots of Proxychains config, IP comparison (direct vs proxied), DNS leak test, and WHOIS lookup.
-  - Full answers to the 9 lab questions in Section 6.
+- **Core Concept**: Network anonymization, TCP socket hooking via `LD_PRELOAD`, Tor SOCKS5 chaining, DNS leaks, identity rotation, and browser fingerprinting.
+- **Execution**: Configure `/etc/proxychains4.conf` (`dynamic_chain`, `proxy_dns`, `socks5 127.0.0.1 9050`). Start Tor daemon. Verify IP spoofing with `dnsleaktest.com`, run anonymous `whois`, investigate UDP vs. TCP DNS leaks (`curl`/`nslookup`), rotate Tor circuits, and analyze browser fingerprinting on `coveryourtracks.eff.org`.
+- **Required Deliverables** (tracked in [lab4_notes_template.md](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab4/Deliverables/lab4_notes_template.md)):
+  - Screenshots of Proxychains config, IP comparison (direct vs. proxied), `dnsleaktest.com`, anonymous `whois`, DNS leak & Tor identity rotation checks, and EFF Cover Your Tracks fingerprint.
+  - Full answers to the Phase 2 discussion prompts and all 9 lab questions in Task 6.
 
 ### [Lab 5: Social Engineering Simulation & Phishing Detection](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab5/README.md)
 
