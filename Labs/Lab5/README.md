@@ -2,44 +2,67 @@
 
 ## 1. Overview & Context
 
-- **Course Code**: CNS4001 — Computer Security
-- **Module**: Social Engineering & Phishing Simulation
-- **Estimated Duration**: 90–120 Minutes
+- **Course / Module**: CNS4001 — Computer Security | Lab 5: Social Engineering Simulation and Phishing Detection
+- **Purpose**: Demonstrate how a deceptive login page can collect submitted information in an authorized lab, then examine the evidence and defenses.
+- **Estimated Duration**: 90–120 minutes
 - **Primary Tool**: Social Engineering Toolkit (`setoolkit` / SET) on Kali Linux
-- **Environment**: Isolated Virtual Network (Host-Only / Internal Network)
-
-Social engineering exploits human trust, urgency, curiosity, or deference to authority rather than technical software bugs. This lab provides an authorized, controlled simulation demonstrating how attackers clone legitimate login portals to harvest credentials via deceptive links, followed by an in-depth defensive analysis of email verification, network telemetry, and phishing-resistant authentication (FIDO2 / WebAuthn).
+- **Target / Client VMs**: Kali Linux VM (`kali-linux-2026.3-virtualbox-amd64`) + Client VM (Windows 10 VM or Ubuntu 22.04 LTS VM)
+- **Virtualization & Network**: Oracle VirtualBox (`D:\VMs\VirtualBox`) on an isolated **Host-Only** or **Internal** virtual network
+- **Source Handout**: [`Lab_5_Social_Engineering_Revised.pdf`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab5/Lab_5_Social_Engineering_Revised.pdf)
+- **Deliverables Folder**: [`Labs/Lab5/Deliverables/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab5/Deliverables/) ([`lab5_notes_template.md`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab5/Deliverables/lab5_notes_template.md))
 
 ---
 
-## 2. Authorization, Ethical Boundaries & Scope
+## 2. Authorization, Boundaries & Scope (15% of Grade)
 
 > [!CAUTION]
-> **Strict Operational Boundaries**:
-> - Conduct this simulation **exclusively** within an isolated virtual lab environment.
-> - **Zero External Impact**: Never target or clone public internet sites, university portals (e.g. UTech portals), or workplace systems.
-> - **Dummy Data Only**: Use strictly fictional test accounts (e.g., `student01@example.test` and `LabOnly-Example-482!`). Never enter real passwords.
-> - **No Real Email Transmission**: Never send phishing emails across public mail services (Gmail, Outlook, Yahoo) or to real recipients.
-> - **Preserve Logs**: Maintain audit logs. Never attempt to conceal simulation activities.
+> **Mandatory Lab Boundaries (Read Before Starting)**
+> Perform this exercise **only** within the instructor-approved lab:
+> 1. Use **only** the supplied training website and your assigned virtual machines.
+> 2. Use **fictional names and dummy credentials only** (`student01@example.test` / `LabOnly-Example-482!`). **Never** enter an existing or real password.
+> 3. **Do not** clone public websites or university/workplace login portals (and do **not** use SET's built-in Google/Twitter/public templates).
+> 4. **Do not** send messages to real employees, students, or external recipients. Never use public email services (Gmail, Outlook, Yahoo).
+> 5. **Do not** expose the simulated login page to the internet.
+> 6. **Preserve logs.** Do not attempt to conceal activity or bypass security controls.
+> 7. **Incident Rule**: Stop immediately and notify the instructor if real credentials are entered accidentally or an unintended person/system becomes involved.
+
+Your final report must include an explicit **Scope Statement** confirming the permitted systems (Kali VM, Client VM, instructor-provided or local mock training website), participants (only you in your isolated lab), and exercise period (date and start/end timestamps).
 
 ---
 
-## 3. What We Need to Get Started
+## 3. Materials, Environment & Pre-Flight Preparation (20% of Grade)
 
-### Virtual Machines & Network Setup
+### 3.1 Required Components (Mapped to Your Existing VirtualBox Setup)
 
-1. **Attacker Machine**: Kali Linux VM with Social Engineering Toolkit (`setoolkit`).
-2. **Victim / Client Machine**: Windows 10/11 or Ubuntu Linux VM with a modern web browser.
-3. **Hypervisor**: VirtualBox or VMware Workstation.
-4. **Virtual Network**: Isolated **Host-Only Adapter** (e.g., `vboxnet0` / `192.168.56.0/24`) or **Internal Network** with DHCP enabled.
+| Component | Your Setup / VM | Role in Lab 5 |
+| :--- | :--- | :--- |
+| **Hypervisor** | Oracle VirtualBox (`D:\VMs\VirtualBox`) | Runs VMs in an isolated virtual network. *(Close Docker Desktop and run `wsl --shutdown` before booting VMs to free host RAM.)* |
+| **Attacker VM** | **Kali Linux VM** (`kali-linux-2026.3-virtualbox-amd64`) | Runs Social Engineering Toolkit (`setoolkit`) credential harvester on port 80. |
+| **Client VM** | **Windows 10 VM** or **Ubuntu 22.04 LTS VM** | Represents the target user's workstation with a web browser (Firefox / Edge / Chrome). |
+| **Isolated Network** | VirtualBox **Host-Only** (`vboxnet0` / `192.168.56.0/24`) or **Internal Network** | Keeps all simulated phishing traffic completely off the internet and host LAN. |
+| **Mock Login Website** | **Instructor-provided training website** *(see fallback note below)* | Fictional-organization login page cloned by SET for the simulation. |
+| **Mail Sandbox** | Instructor local mail sandbox **or** plain `.txt` file | Used to inspect the sample phishing message without touching real mail servers. |
 
-### Software & Packages
+### 3.2 Important Note on Network Isolation vs. Labs 2–4 (`LabNet`)
 
-| System | Tool / Package | Installation / Setup Command | Purpose |
-| :--- | :--- | :--- | :--- |
-| **Kali Linux** | `setoolkit` | `sudo apt update && sudo apt install -y set` | Social Engineering Toolkit engine |
-| **Kali Linux** | `apache2` / `python3` | Pre-installed | Web server infrastructure |
-| **Client VM** | Browser (Firefox / Chrome / Edge) | Built-in | Client-side victim interaction |
+In Labs 2–4, your VMs used `LabNet` (`NAT Network`, `192.168.100.0/24`), which routes outbound traffic to the internet. **Lab 5 explicitly requires an isolated network** and instructs you to:
+> *"Connect the VMs to the assigned isolated virtual network. Disable unnecessary network adapters after installing required software."*
+
+Follow this two-step approach:
+1. **While still connected to `LabNet` (internet access)**, verify or install `set` on Kali:
+   ```bash
+   sudo apt update && sudo apt install -y set
+   which setoolkit
+   ```
+2. **Isolate both VMs before running the lab**:
+   - Shut down both VMs (or open **Settings → Network** in VirtualBox).
+   - Change **Adapter 1** on **Kali Linux** and **Client VM** (Windows 10 or Ubuntu) to **Host-Only Adapter** (e.g., `VirtualBox Host-Only Ethernet Adapter`, DHCP enabled on `192.168.56.0/24`) or **Internal Network** (e.g., `Lab5Isolated` — note that Internal Network requires static IPs or VirtualBox DHCP server configured via `VBoxManage dhcpserver`). **Host-Only Adapter** is usually easiest in VirtualBox because it includes a built-in DHCP server out of the box and has no internet gateway.
+   - Ensure **Adapter 2 / NAT / Bridged** adapters are **disabled/unchecked** so neither VM has internet exposure during the simulation.
+
+### 3.3 Note on the Training Website
+
+- **If your instructor provided a training website URL / VM / container**: Use that exact address (e.g., `http://192.168.56.x/...`).
+- **If you are practicing standalone and no external mock training site is hosted**: Do **not** clone any real website! Run the included zero-dependency mock portal script [`apex_portal.py`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab5/mock_portal/apex_portal.py) on your **Ubuntu 22.04 VM** (`python3 apex_portal.py 8080`). It serves a purely local, fictional **"Apex Training Portal"** login form with zero external dependencies and logs `GET`/`POST` timestamps for Section 7 evidence.
 
 ---
 
@@ -47,18 +70,24 @@ Social engineering exploits human trust, urgency, curiosity, or deference to aut
 
 ```mermaid
 flowchart LR
-    subgraph Attacker["Kali Linux VM (Attacker)"]
-        SET["Social Engineering Toolkit<br/>(setoolkit)"] -->|Clones Target Portal| Harvest["Credential Harvester<br/>Listener (Port 80)"]
+    subgraph Attacker["Kali Linux VM (Isolated Host-Only Network)"]
+        SET["Social Engineering Toolkit<br/>(setoolkit - Site Cloner)"] -->|Clones Mock Portal| Harvest["Credential Harvester<br/>HTTP Listener (:80)"]
     end
 
-    subgraph Client["Victim Client VM (Windows/Linux)"]
-        Mail["Phishing Email / Message<br/>(Deceptive Link)"] -->|Clicks Link| Browser["Browser visits<br/>http://<KALI_IP>/"]
-        Browser -->|Submits Form: student01 / Pass| Harvest
+    subgraph TargetOrig["Training Portal (Mock Site)"]
+        Orig["Instructor-Provided<br/>Mock Login Website"] -.->|Cloned HTML/Form| SET
     end
 
-    subgraph Analysis["Defensive Telemetry"]
-        Harvest --> Output["Terminal Output / XML / Logs"]
-        Output --> Defense["Defense Review:<br/>1. URL & TLS Inspection<br/>2. Phishing-Resistant MFA<br/>3. SOC Alert Rules"]
+    subgraph Client["Client VM (Windows 10 / Ubuntu)"]
+        Msg["Simulated Message<br/>(Sandbox or .txt)"] -->|Inspect Link & Checks| Browser["Browser Visits<br/>http://<KALI_IP>/"]
+        Browser -->|1. GET / Page Visit<br/>2. POST Dummy Creds| Harvest
+    end
+
+    subgraph Evidence["Section 7: Evidence & Defense"]
+        Harvest --> Logs["SET Terminal Hit +<br/>Logs & Timestamps"]
+        Browser --> DevTools["Address Bar + Browser<br/>Warning / DevTools"]
+        Logs --> Report["Lab 5 Report:<br/>Evidence + 8 Answers + Cleanup"]
+        DevTools --> Report
     end
 ```
 
@@ -66,205 +95,251 @@ flowchart LR
 
 ## 5. Step-by-Step Completion Guide
 
-### Phase 1: Environment Setup & Pre-Flight Check
+### Step 1: Establish & Verify the Lab Environment (Section 3)
 
-1. **Take Clean Snapshots**: Before launching services, take a clean snapshot of both the Kali VM and Client VM.
-2. **Determine IP Addresses**:
-   - Kali VM:
+1. **Boot both VMs** (Kali Linux + Client VM) on the isolated Host-Only / Internal network.
+2. **Take a clean snapshot of each VM** in VirtualBox (**Machine → Take Snapshot…**, e.g., `Pre-Lab5-Clean`) **before** starting the simulation.
+3. **Record all required baseline metadata** in [`lab5_notes_template.md`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab5/Deliverables/lab5_notes_template.md):
+   - **Kali VM IP Address**:
      ```bash
-     ip -br addr show
+     ip -br -4 addr
+     date
+     dpkg -s set | grep Version
      ```
-     *(Example: `192.168.56.101`)*
-   - Client VM:
+   - **Client VM IP Address**:
      ```powershell
-     # On Windows:
+     # Windows 10 Client VM:
      ipconfig
-     # On Linux:
-     ip -br addr show
      ```
-     *(Example: `192.168.56.102`)*
-3. **Verify Host-Only Interconnectivity**:
-   - From Client VM, run: `ping <KALI_IP>`.
-   - Confirm packets are delivered without network timeouts.
+     ```bash
+     # Ubuntu Client VM:
+     ip -br -4 addr
+     ```
+   - **Original Training Website URL**: Record the exact URL supplied by your instructor (or your local mock training site URL).
+   - **SET Version** and **Exercise Date & Start Time**.
+4. **Verify connectivity & scope**:
+   - From the Client VM, ping the Kali VM (`ping <KALI_IP>`) to verify isolated network reachability.
+   - Open the browser on the **Client VM** and confirm it can load the **original training website**.
+   - 📸 **Screenshot Checkpoint 1 (`01_env_and_original_site.png`)**: Capture the Client VM displaying the **original** training website (address bar visible) alongside/after verifying Kali & Client IPs.
+5. **Checkpoint**: **Do not continue** until the original training page is accessible and the isolated network configuration has been verified.
 
 ---
 
-### Phase 2: Launch Credential Harvester in SET
+### Step 2: Prepare the Simulated Login Page with SET (Section 4)
 
-1. On Kali Linux, launch the Social Engineering Toolkit:
+1. Open a terminal on **Kali Linux** and start the Social Engineering Toolkit:
    ```bash
    sudo setoolkit
    ```
-2. Agree to the terms of service if prompted (`y`).
-3. Follow the menu selection hierarchy:
-   - Select option `1`: **Social-Engineering Attacks**
-   - Select option `2`: **Website Attack Vectors**
-   - Select option `3`: **Credential Harvester Attack Method**
-   - Select option `2`: **Site Cloner** *(or option `1`: Web Templates for built-in mock templates like Google/Twitter)*
-4. **Enter Configuration Parameters**:
-   - **IP address for the POST back in Harvester/Tabnabbing**:
-     Enter your **Kali VM IP address** (e.g. `192.168.56.101`).
-   - **Enter the URL to clone**:
-     Enter the instructor-provided local mock training site URL (e.g. `http://192.168.56.1/training-portal` or `http://example.test`).
-5. SET starts a listener on port 80:
-   ```text
-   [*] The Social-Engineer Toolkit Credential Harvester Attack
-   [*] Plugin: Credential Harvester (Web Attack)
-   [*] Credential Harvester is running on port 80
-   [*] Information will be displayed to you as it arrives below:
-   ```
+   *(Enter your `kali` sudo password if prompted; accept the terms of service `y` if shown on first launch.)*
+2. Navigate the SET menu by **label** (menu numbers can vary across SET versions):
+   - Select **Social-Engineering Attacks** *(typically `1`)*
+   - Select **Website Attack Vectors** *(typically `2`)*
+   - Select **Credential Harvester Attack Method** *(typically `3`)*
+   - Select **Site Cloner** *(typically `2`)*
+3. Configure the Site Cloner prompts:
+   - **IP address for the POST back in Harvester/Tabnabbing**: Enter your **Kali VM's isolated lab IP** (e.g., `192.168.56.101`).
+   - **Enter the url to clone**: Enter the exact address of the **instructor-provided training website**.
+4. **Record SET's displayed server address and any warnings or errors** (e.g., whether Apache or SET's built-in Python server is handling port 80, SSL/certificate warnings, or bind errors).
+   - 📸 **Screenshot Checkpoint 2 (`02_kali_set_listener_ready.png`)**: Capture the Kali terminal showing SET configured and listening on port 80 (before submission, or include in your setup notes).
+5. **Checkpoint (Client Reachability Check)**:
+   - From the **Client VM**, open the exact address confirmed by SET or the instructor (typically `http://<KALI_IP>/`).
+   - **Do not assume that a `/login` path exists**—open the root URL confirmed by the tool unless instructed otherwise.
+   - *If the page does not load*: Check network adapter settings, Kali/Client IP addresses, whether port 80 is listening (`sudo ss -tulpn | grep :80`), and firewall configuration. **Record unresolved errors rather than changing security settings without guidance** (a well-documented blocked simulation can still earn full credit!).
 
 ---
 
-### Phase 3: Simulated Phishing Examination
+### Step 3: Examine the Simulated Phishing Message (Section 5)
 
-Inspect the provided phishing notification template:
+Use the handout's sample phishing message **only** inside an instructor-approved local mail sandbox, or save it as a plain text file (`phishing_sample.txt`) if no sandbox is available. **Never** use public email services.
 
 ```text
 Subject: Training Portal Account Review
-From: Training Support <support@training-portal-auth.local>
-To: student01@example.test
 
 Hello Test User,
 
-Please review your fictional training account immediately using the link below:
-http://192.168.56.101/
+Please review your fictional training account using the link below:
 
-Thank you,
-Training Support Team
+[Instructor-approved local lab URL]
+
+Training Support
 ```
 
-#### Key Observation Tasks:
-1. **Source / Sender Analysis**: Note the sender display name vs actual domain.
-2. **Urgency Indicators**: Identify psychological pressure (e.g. "Review immediately").
-3. **Link Inspection**: Hover or inspect the hyperlink destination. It directs to a raw IP address (`http://192.168.56.101/`) lacking TLS/HTTPS encryption rather than an authentic institutional domain name.
+Complete these 4 examination tasks and record them in your notes:
+1. **Identify claims of authority or requests for action**:
+   - *Authority*: `"Training Support"` sign-off and `"Training Portal Account Review"` subject line imply an official administrative/IT review.
+   - *Request for Action*: `"Please review your fictional training account using the link below"` pushes the recipient to click an embedded link immediately rather than navigating independently.
+2. **Compare the link destination with the original training website**:
+   - Compare the raw URL in the message (`http://<KALI_IP>/`) against the legitimate original training website URL (different host/IP, no valid institutional domain, plain `http://` instead of `https://` where applicable).
+3. **Record at least three checks a recipient could perform before submitting information**:
+   - **Check 1 — Inspect the actual hyperlink destination**: Hover over the link (or inspect message source) to verify the exact scheme (`http` vs `https`), hostname/IP, and domain spelling rather than trusting anchor text.
+   - **Check 2 — Inspect sender identity & authentication headers**: Check the full `From` address, `Return-Path`, `Reply-To`, and email authentication results (`SPF`, `DKIM`, `DMARC`) for mismatches or unauthenticated senders.
+   - **Check 3 — Navigate independently (out-of-band verification)**: Close the message and open the legitimate portal via a known trusted bookmark or manually typed official URL, or verify the notice through an official IT helpdesk channel.
+   - *(Bonus Check 4 — Password manager autofill check: A password manager bound to the legitimate origin will refuse to autofill on a mismatched IP/domain.)*
+4. **If using a local mail sandbox**, send the message **only** to your assigned dummy mailbox.
 
 ---
 
-### Phase 4: Controlled Credential Submission
+### Step 4: Perform One Controlled Submission (Section 6)
 
-1. On the **Client VM**, open a browser and navigate to the simulated page:
-   ```text
-   http://<KALI_IP>/
-   ```
-2. Confirm the page renders visually identical to the cloned template.
-3. In the login form fields, submit the designated disposable credentials:
+> [!TIP]
+> **Optional Pro Step for Evidence Quality (Section 7 & Optional Extension)**: Before opening the simulated page on the Client VM, press `F12` in the browser to open **Developer Tools → Network**, and check **Preserve log**. This automatically records exact timestamps and distinguishes the `GET /` (page visit) from the `POST` (form submission)!
+
+1. On the **Client VM**, open the simulated login page (`http://<KALI_IP>/`).
+2. Inspect the browser **address bar** and any **browser warnings** (such as `"Not Secure"` for plain HTTP).
+   - 📸 **Screenshot Checkpoint 3 (`03_client_simulated_page_and_url.png`)**: Capture the simulated login page on the Client VM **clearly showing the full address bar** (`http://<KALI_IP>/`) and any browser security warning.
+3. Enter the exact designated disposable values **once**:
    - **Username**: `student01@example.test`
    - **Password**: `LabOnly-Example-482!`
-4. Click **Submit / Log In**.
-5. Switch to the **Kali Linux** terminal running SET:
-   - The credential harvester intercepts the HTTP POST request and displays the submitted credentials in plaintext:
-     ```text
-     [*] WE GOT A HIT! Printing the key:value pairs:
-     POSSIBLE USERNAME FIELD FOUND: student01@example.test
-     POSSIBLE PASSWORD FIELD FOUND: LabOnly-Example-482!
+4. Click **Submit / Log In** **once**.
+5. Switch to the **Kali Linux** terminal and observe SET's output.
+   - 📸 **Screenshot Checkpoint 4 (`04_kali_set_captured_dummy_creds.png`)**: Capture SET's output showing **only** the dummy values (`student01@example.test` and `LabOnly-Example-482!`) plus timestamp/terminal context.
+6. Record all 5 required observations in [`lab5_notes_template.md`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab5/Deliverables/lab5_notes_template.md):
+   - Whether the page loaded
+   - Whether the submitted dummy values appeared in SET
+   - Any browser warning observed
+   - What happened after submission (e.g., page stayed/reloaded, error, or redirected — *do not assume redirection will happen or hide deception*)
+   - Any errors or unexpected behavior
+
+> [!IMPORTANT]
+> **Critical Interpretation Rule**: A captured form submission demonstrates that the receiving server obtained the entered values. It does **not** demonstrate successful access to a real account.
+
+---
+
+### Step 5: Collect and Analyze Evidence (Section 7 — BEFORE Stopping/Restoring VMs!)
+
+Preserve all evidence **before** stopping SET or reverting VM snapshots:
+
+1. **Network Diagram**: Create/include a simple network diagram showing the isolated virtual network, Kali VM (IP), Client VM (IP), and training website (you can export or adapt the Mermaid diagram in Section 4 with your real recorded IPs).
+2. **Simulated Page Screenshot**: `03_client_simulated_page_and_url.png` (showing page + address bar).
+3. **SET Capture Screenshot**: `04_kali_set_captured_dummy_creds.png` (containing **only** dummy values).
+4. **Timestamps & Server/Browser Logs**:
+   - Record exact wall-clock timestamps for: (a) initial page visit (`GET`), and (b) dummy credential submission (`POST`).
+   - Save any SET report/log files generated on Kali (check `/root/.set/reports/` or `/var/www/html/harvester_*.txt` depending on SET configuration, and `sudo journalctl -u apache2` if Apache was used) and browser DevTools/history timestamps on the Client VM:
+     ```bash
+     sudo ls -la /root/.set/ /root/.set/reports/ /var/www/html/ 2>/dev/null
      ```
+   - 📸 **Screenshot Checkpoint 5 (`05_timestamps_and_logs_evidence.png`)**: Capture the browser Network tab (`GET` vs `POST` with timestamps) and/or Kali server log + `date` timestamp output.
+5. **Failed or Blocked Steps**: Document any failed or blocked step clearly (do not attempt to evade blocking controls).
+6. **Evidence-to-Conclusion Mapping**: Explain explicitly which artifact proves which claim—for example:
+   - Browser history / HTTP `GET /` log proves only a **page visit**, **not** a form submission.
+   - HTTP `POST` log + SET terminal output displaying `student01@example.test` / `LabOnly-Example-482!` proves a **controlled form submission** occurred and the listener received the form fields.
+   - Neither proves **real account compromise**, because no real credential or backend authentication session was tested.
 
 ---
 
-### Phase 5: Cleanup & Evidence Preservation
+### Step 6: Cleanup and Debrief (Section 9)
 
-1. Stop the SET listener on Kali by pressing `Ctrl + C`.
-2. Save terminal output and logs from `/root/.set/` or copy the captured evidence.
-3. Close the browser sessions on the client.
-4. Verify that **only** dummy credentials were captured.
-5. Revert VMs to clean snapshots if necessary.
+Execute these cleanup steps **in order** after copying all screenshots and logs out to your host (`Labs/Lab5/Deliverables/`):
+
+1. **Stop the simulated server**: Press `Ctrl + C` in the SET terminal on Kali. Verify port 80 is no longer listening:
+   ```bash
+   sudo ss -tulpn | grep :80
+   ```
+   *(If SET started Apache in the background, stop it cleanly with `sudo systemctl stop apache2`.)*
+2. **Save required evidence** in [`Labs/Lab5/Deliverables/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab5/Deliverables/).
+3. **Confirm dummy-data-only compliance**: Review every screenshot and log file to verify **only** `student01@example.test` and `LabOnly-Example-482!` appear.
+4. **Close the lab browser and mail sessions** on the Client VM.
+5. **Do not delete system logs or clear history** to conceal the exercise.
+6. **Restore disposable VM snapshots** (`Pre-Lab5-Clean`) **after** preserving your submission files on the host.
+7. **Discuss results with the instructor** (debrief).
 
 ---
 
-## 6. Evaluation Questions & Answers Reference
+## 6. Section 8 Evaluation Questions & Reference Answers (20% of Grade)
 
-### Question 1: Which message and webpage features could alert a recipient?
-- **Answer**:
-  1. **Sender Address Mismatch**: Display name says "Training Support", but the actual domain or email header originates from an unverified or mismatched sender.
-  2. **Generic Salutation & Urgency**: Use of "Hello Test User" rather than personalized identifiers, combined with artificial urgency ("review immediately").
-  3. **Raw IP / Insecure Protocol**: Link points to an unencrypted HTTP raw IP address (`http://192.168.56.101/`) rather than an authentic domain served over HTTPS with a valid certificate.
-  4. **Missing Browser Padlock / Invalid Certificate**: Modern browsers display "Not Secure" warnings when submitting forms over plain HTTP.
+### 1. Which message and webpage features could alert a recipient?
+- **Message features**: Generic greeting (`"Hello Test User"`), broad/vague authority claim (`"Training Support"` without verifiable context), action urgency (`"Please review your fictional training account using the link below"`), mismatched sender address/domain or failed email authentication (`SPF`/`DKIM`/`DMARC`), and an unexpected hyperlink pointing to an unfamiliar host or raw IP.
+- **Webpage features**: Mismatched domain or raw IP address in the address bar (`http://192.168.56.x/`), missing `HTTPS` / `"Not Secure"` browser warning, broken or missing secondary navigation links/favicons, and refusal of a browser/password manager to autofill saved credentials.
 
-### Question 2: Which observable events could help an analyst detect the activity?
-- **Answer**:
-  1. **DNS Query Logs**: Client resolving anomalous, newly registered domains (NRDs) or suspicious subdomains.
-  2. **Web Proxy / Firewall Egress Logs**: Outbound HTTP traffic from multiple internal hosts to an unclassified external IP address.
-  3. **Email Gateway Telemetry**: SPF/DKIM/DMARC alignment failures, high spam/phishing score flags, or presence of non-reputable links.
-  4. **Host-Level Process Logs**: Web browsers spawning child execution processes or invoking external credential dialogues.
+### 2. Which observable events could help an analyst detect the activity?
+- **Email gateway logs**: Inbound email from an unverified/spoofed domain, SPF/DKIM/DMARC failures, or URLs pointing to raw IPs / newly observed hosts.
+- **DNS & Web Proxy / Firewall logs**: Client HTTP `GET` followed shortly by HTTP `POST` to a raw IP address or non-standard internal/external host on port 80 (`cs-method=POST` without prior legitimate domain lookup).
+- **Network / Host telemetry**: Unusual listener bound on port 80 (`setoolkit` / Python / Apache) on a non-server workstation, or browser telemetry recording form submission over cleartext HTTP.
 
-### Question 3: Why should users avoid entering credentials after following an unexpected message link?
-- **Answer**: Hyperlinks in unsolicited messages can lead to attacker-controlled lookalike infrastructure. Attackers easily replicate visual aesthetics (logos, CSS, fonts). Manually navigating to a verified bookmark or typing the known authentic domain directly eliminates the risk of clicking malicious redirects.
+### 3. Why should users avoid entering credentials after following an unexpected message link?
+- Links in unsolicited messages can direct users to attacker-controlled lookalike pages or Adversary-in-the-Middle (AiTM) reverse proxies that replicate visual branding pixel-for-pixel. Typing credentials on a link-followed page bypasses the user's trust anchor; instead, users should navigate manually via a verified bookmark or known official URL.
 
-### Question 4: How could email filtering, reporting tools, password managers, and authentication controls reduce risk?
-- **Answer**:
-  - **Email Filtering (Secure Email Gateways - SEG)**: Strips or quarantines phishing messages using heuristic analysis and reputation feeds.
-  - **Reporting Tools (Report Phish Add-in)**: Allows users to flag suspicious emails directly to the SOC with one click.
-  - **Password Managers**: Use strict domain-matching autofill. A password manager will **refuse** to autofill credentials on `http://192.168.56.101/` when the legitimate site is `https://portal.university.edu`.
-  - **Authentication Controls**: Enforce MFA policies requiring secondary verification factors.
+### 4. How could email filtering, reporting tools, password managers, and authentication controls reduce risk?
+- **Email filtering (SEG)**: Blocks or quarantines suspicious messages before delivery using sender reputation, SPF/DKIM/DMARC alignment, and URL sandboxing.
+- **Reporting tools**: One-click "Report Phish" buttons alert the SOC quickly so malicious URLs can be blocked and targeted messages purged from other mailboxes.
+- **Password managers**: Enforce strict origin/domain matching before autofilling; a password manager will refuse to autofill saved credentials for `portal.example.edu` on `http://192.168.56.x/`.
+- **Authentication controls**: MFA, conditional access, and risk-based sign-in policies block or challenge unauthorized logins even if a password is leaked.
 
-### Question 5: What is the difference between ordinary MFA and phishing-resistant authentication?
-- **Answer**:
-  - **Ordinary MFA (SMS, TOTP Authenticator apps, Push Notifications)**: The attacker’s proxy or harvester page can prompt the user for the 6-digit TOTP code or trigger a push notification, allowing the attacker to replay it against the real service in real time (AiTM / Evilginx attack).
-  - **Phishing-Resistant MFA (FIDO2 / WebAuthn / Passkeys / Smart Cards)**: Cryptographically binds the authentication assertion to the exact TLS origin and domain name (`origin.domain`). If the user submits on `192.168.56.101`, the cryptographic signature is invalid on the authentic domain, completely thwarting credential harvesting.
+### 5. What is the difference between ordinary MFA and phishing-resistant authentication?
+- **Ordinary MFA (SMS OTP, TOTP authenticator codes, basic push approvals)**: Vulnerable to real-time relay / Adversary-in-the-Middle (AiTM) phishing proxies, because the attacker's proxy can prompt the victim for the OTP or trigger a push and replay it immediately to the real service.
+- **Phishing-resistant authentication (FIDO2 / WebAuthn / Passkeys / hardware security keys / certificate-based smart cards)**: Cryptographically binds the signed authentication challenge to the **exact TLS origin (domain)** verified by the browser. Even if a user is tricked onto a lookalike URL or raw IP, the browser will not generate a valid signature for the legitimate domain.
 
-### Question 6: Why does collecting a password not necessarily mean that an attacker can access an account?
-- **Answer**:
-  1. **Active Multi-Factor Authentication (MFA)**: Access requires possession of a secondary hardware key or authenticator.
-  2. **Conditional Access Policies**: Enterprise identity providers (IdPs) restrict access based on device compliance (Intune/MDM), trusted IP ranges, or behavioral impossible travel alerts.
-  3. **Account Lockout / Rate Limiting**: Abnormal authentication spikes trigger automated account suspension before the adversary can execute logon.
+### 6. Why does collecting a password not necessarily mean that an attacker can access an account?
+- Access may still be blocked by **MFA** (second factor not possessed by the attacker), **Conditional Access / Zero Trust policies** (device compliance, trusted IP/geo restrictions, impossible-travel detection), **account lockout / rate limiting**, **disabled/dormant accounts**, or the submission containing **invalid/dummy data** (as in this lab).
 
-### Question 7: What authorization, privacy, evidence-handling, and debriefing requirements should apply to a professional simulation?
-- **Answer**:
-  1. **Written Rules of Engagement (RoE)**: Formal executive sign-off defining in-scope systems, testing schedules, and emergency contacts.
-  2. **Data Privacy Protection**: Captured credentials must be masked or salted/hashed immediately; actual employee passwords must never be stored in cleartext.
-  3. **No Disruption Guarantee**: Critical infrastructure, customer portals, and emergency communications must be excluded.
-  4. **Educational Debriefing**: Immediate constructive training for users who submitted data, focusing on education without punitive measures.
+### 7. What authorization, privacy, evidence-handling, and debriefing requirements should apply to a professional simulation?
+- **Authorization**: Written Rules of Engagement (RoE) approved by executive/IT leadership defining exact scope, approved domains/senders, test window, and emergency stop contacts.
+- **Privacy**: Never store real user passwords in cleartext; record only minimal non-sensitive metrics (click/submit event timestamps) and mask/discard any accidentally entered data immediately.
+- **Evidence handling**: Preserve tamper-evident, timestamped logs with strict access control, chain-of-custody, and defined retention/destruction schedules.
+- **Debriefing**: Prompt, constructive, non-punitive feedback and targeted security awareness training for participants, plus technical remediation briefings for SOC/IT teams.
 
-### Question 8: What does this simplified exercise fail to represent about real phishing incidents?
-- **Answer**:
-  1. **Adversary-in-the-Middle (AiTM) Proxies**: Real modern phishing uses reverse proxies (such as Evilginx3 or Modlishka) that proxy live traffic to the real service, harvesting active session cookies/tokens and bypassing standard 2FA.
-  2. **Spear-Phishing & OSINT Personalization**: Attackers research specific employee projects, vendors, and colleagues to construct convincing pretexts.
-  3. **Multi-Channel Attacks**: Combining SMS (smishing), phone calls (vishing), and fake QR codes (quishing).
+### 8. What does this simplified exercise fail to represent about real phishing incidents?
+- **No TLS/Lookalike Domain Evasion**: Real campaigns use lookalike domains with valid Let's Encrypt TLS certificates, URL shorteners, or compromised legitimate infrastructure rather than plain HTTP on a raw IP.
+- **No AiTM Session Hijacking**: Modern phishing kits (e.g., Evilginx) proxy traffic live to capture MFA tokens and authenticated session cookies, unlike SET's static form clone.
+- **No Rich OSINT / Pretexting or Multi-Channel Vectors**: Real attacks tailor pretexts via OSINT and span email, SMS (smishing), voice (vishing), QR codes (quishing), and collaboration apps (Teams/Slack).
+- **No Enterprise Security Stack Interaction**: A simplified lab lacks production SEGs, EDR, DNS filtering, CASB/proxy blocking, and user reporting workflows.
 
 ---
 
 ## 7. Optional Extension: Defender Investigation
 
-### 1. Timeline of Events
-| Timestamp | Event Source | Activity Observed | Interpretation |
-| :--- | :--- | :--- | :--- |
-| `10:00:15` | Mail Log | Email received from `<support@training-portal-auth.local>` | Phishing delivery |
-| `10:02:40` | Web Proxy | Client `192.168.56.102` HTTP `GET /` to `192.168.56.101` | Initial site visit |
-| `10:03:12` | Web Proxy / SET | Client `192.168.56.102` HTTP `POST /login` | Form credential submission |
-| `10:03:15` | Web Proxy | HTTP 302 Redirect to authentic landing page | Attacker redirect evasion |
+Use your preserved evidence to answer all 5 extension tasks:
 
-### 2. Distinguishing Visit vs Submission
-- **Visit**: Indicated by an HTTP `GET` request for HTML documents, stylesheets, and images.
-- **Submission**: Indicated by an HTTP `POST` method containing form payloads (`application/x-www-form-urlencoded` or `multipart/form-data`) carrying credential parameter fields.
+1. **Timeline of Page Visit & Dummy Submission** *(replace example timestamps with your exact observed times)*:
+   | Timestamp | Source | Event | Meaning |
+   | :--- | :--- | :--- | :--- |
+   | `T+00:00` | Mail Sandbox / `.txt` | Phishing message inspected (`Training Portal Account Review`) | Lure delivery / inspection |
+   | `T+01:10` | Client Browser / HTTP Server | `GET / HTTP/1.1` from `<CLIENT_IP>` to `http://<KALI_IP>/` (`200 OK`) | Page visit only |
+   | `T+01:45` | Client Browser DevTools + SET | `POST /` from `<CLIENT_IP>` submitting `student01@example.test` & `LabOnly-Example-482!` | Controlled credential submission |
+   | `T+02:15` | Kali Terminal | SET terminated (`Ctrl+C`), logs preserved, snapshots restored | Containment & cleanup |
 
-### 3. Proposed Detection Rule (Sigma / Splunk)
-```yaml
-title: Potential Credential Harvester POST to Raw IP
-status: experimental
-description: Detects outbound HTTP POST requests directly to private or unclassified IP addresses rather than validated domain names.
-logsource:
-  category: proxy
-detection:
-  selection:
-    cs-method: 'POST'
-    c-uri-stem|contains:
-      - 'login'
-      - 'auth'
-      - 'signin'
-    r-dns: ''  # Direct IP destination without domain name
-  condition: selection
-level: high
-```
-- **False Positive Consideration**: Legacy internal intranet management appliances that rely on raw IP addressing. Exclude approved internal CIDR ranges.
+2. **Observations Indicating a Visit vs. a Submission**:
+   - **Page Visit**: Browser navigation history entry, HTTP `GET /` (plus asset `GET` requests for CSS/images) returning `200 OK`, with no form payload.
+   - **Form Submission**: HTTP `POST` request carrying URL-encoded form parameters (`application/x-www-form-urlencoded`) paired with SET's `"WE GOT A HIT!"` / harvester log output capturing the submitted key-value pairs.
+
+3. **Proposed Detection Rule / Alert & Possible False Positives**:
+   - **Rule Idea (Proxy / Firewall / SIEM)**: Alert when an internal client sends an **HTTP `POST`** request over **cleartext port 80** directly to a **raw IP address** (no hostname / `Host` header is an IPv4 literal) containing login-related paths or form field keywords (`username`, `email`, `password`).
+   - **Possible False Positives**: Legacy internal network appliances (routers, printers, lab management UIs, IP-based admin panels) that authenticate over raw IP addresses on internal subnets. Mitigate by allowlisting known management IPs/subnets.
+
+4. **One Improvement to the Lab's Monitoring**:
+   - Synchronize clocks across all VMs (NTP/VirtualBox time sync) and forward Client browser/proxy telemetry and Kali web server access logs to a central syslog/SIEM collector so `GET`/`POST` timestamps correlate automatically even if one VM is reverted.
+
+5. **Additional Evidence Needed to Establish Account Misuse**:
+   - A captured credential alone does **not** prove misuse. Establishing account misuse requires **legitimate Identity Provider (IdP) / target application authentication logs** showing:
+     1. A **successful login** (or attempted login) using that account **after** the phishing submission timestamp,
+     2. Originating from an **unfamiliar/attacker IP, ASN, or device fingerprint**,
+     3. Associated **MFA challenge/approval** or **session token issuance**, and
+     4. **Post-authentication audit logs** (e.g., mailbox rule creation, password/MFA reset, or data access).
 
 ---
 
-## 8. Required Deliverables Checklist
+## 8. Submission Checklist & Marking Rubric (Section 10)
 
-- [ ] **Network Architecture Diagram**: Visual layout showing Kali attacker VM and Client victim VM on host-only subnet.
-- [ ] **Screenshots**:
-  1. Client browser displaying the simulated login page and the raw IP URL bar.
-  2. Kali terminal showing `setoolkit` intercepting the dummy credentials (`student01@example.test` / `LabOnly-Example-482!`).
-- [ ] **Lab Report Answers**: Completed responses to all 8 evaluation questions in Section 6.
-- [ ] **Scope & Boundaries Confirmation**: Explicit confirmation that testing was restricted strictly to the virtual lab environment using dummy accounts.
+### Marking Breakdown
+| Assessment Area | Weight |
+| :--- | :---: |
+| Authorization and correct lab boundaries | **15%** |
+| Environment setup and network explanation | **20%** |
+| Controlled execution and accurate observations | **20%** |
+| Evidence collection and interpretation | **20%** |
+| Defensive analysis and reflection | **20%** |
+| Cleanup and report clarity | **5%** |
+| **Total** | **100%** |
+
+> [!NOTE]
+> Per the lab specification: *"A blocked or unsuccessful simulation can receive full credit when the setup, evidence, diagnosis, and explanation meet the assessment criteria."*
+
+### Deliverables Checklist (Save in [`Labs/Lab5/Deliverables/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab5/Deliverables/))
+- [ ] Completed notes & report draft using [`lab5_notes_template.md`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab5/Deliverables/lab5_notes_template.md) (Scope statement, environment metadata, observations, evidence mapping, 8 answers, cleanup confirmation, optional extension).
+- [ ] Simple **Network Architecture Diagram** showing Kali VM, Client VM, isolated network, and training website with actual IPs.
+- [ ] `01_env_and_original_site.png` — Client VM successfully opening the **original** training website (Section 3 checkpoint).
+- [ ] `02_kali_set_listener_ready.png` — Kali terminal showing `setoolkit` Site Cloner started with target URL and listening IP (Section 4).
+- [ ] `03_client_simulated_page_and_url.png` — Client VM displaying the **simulated** login page with the **address bar** clearly visible (Section 6 / 7).
+- [ ] `04_kali_set_captured_dummy_creds.png` — SET output showing **only** the captured dummy credentials (`student01@example.test` / `LabOnly-Example-482!`) (Section 6 / 7).
+- [ ] `05_timestamps_and_logs_evidence.png` — Relevant timestamps + browser DevTools `Network` tab (`GET` vs `POST`) and/or SET/server log evidence (Section 7).
