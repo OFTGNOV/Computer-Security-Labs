@@ -10,9 +10,9 @@ Welcome to the **Computer Security Labs** master repository. This repository con
 |:---------------------------------------------------------------------------------- |:-------------------------------------------- |:------------------------------------- |:-------------------------------------------------------------------------------- |:------:|
 | [`Labs/Lab1/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab1/README.md) | **Digital Self-Defense (The Citadel)**       | Windows 10/11 Host                    | Sandboxie-Plus, KeePass, VeraCrypt, Privacy Badger, Python                       | ✓      |
 | [`Labs/Lab2/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab2/README.md) | **Password Cracking (Win, Linux & ZIP)**     | Kali Linux, Windows 10, Ubuntu VMs    | John the Ripper, Impacket (`secretsdump`), `unshadow`, `zip2john`, `rockyou.txt` | ✓      |
-| [`Labs/Lab3/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab3/README.md) | **SQL Injection (SQLi) with DVWA**           | VirtualBox / Docker (DVWA Low)        | Web Browser, MySQL / MariaDB, Information Schema, PHP                            | ▢      |
+| [`Labs/Lab3/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab3/README.md) | **SQL Injection (SQLi) with DVWA**           | VirtualBox / Kali Native (DVWA Low)   | Web Browser, MySQL / MariaDB, Information Schema, PHP                            | ✓      |
 | [`Labs/Lab4/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab4/README.md) | **Proxychains for Anonymous Hacking**        | Kali Linux VM                         | `proxychains4`, `tor`, `whois`, `curl`, `firefox-esr`                            | ✓      |
-| [`Labs/Lab5/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab5/README.md) | **Social Engineering & Phishing Simulation** | Kali Linux VM & Client VM (Host-Only) | Social Engineering Toolkit (`setoolkit`), Apache, Browser                        | ▢      |
+| [`Labs/Lab5/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab5/README.md) | **Social Engineering & Phishing Simulation** | Kali Linux VM & Client VM (Host-Only) | Social Engineering Toolkit (`setoolkit`), Apache, Browser                        | ✓      |
 | [`Labs/Lab6/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab6/README.md) | **Asymmetric Encryption using RSA**          | Host / `.venv` Python 3               | Python 3, `pycryptodome` (PKCS1_OAEP, SHA-256, PKCS1_v1.5)                       | ▢      |
 
 ---
@@ -114,13 +114,13 @@ All tools and environment requirements are documented in the [Tools Directory Ca
 
 ### [Lab 6: Asymmetric Encryption using RSA](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab6/README.md)
 
-- **Core Concept**: Trapdoor functions, key pairs, PKCS1_OAEP padding, digital signatures, non-repudiation.
-- **Execution**: Run `.\.venv\Scripts\python.exe Labs\Lab6\rsa_lab.py` to generate 2048-bit keys, encrypt/decrypt plaintext, and generate/verify SHA-256 digital signatures with tampering detection.
-- **Required Deliverables**:
-  - Generated keys: `private_key.pem`, `public_key.pem`.
+- **Core Concept**: Trapdoor functions, 2048-bit RSA key pairs, `PKCS1_OAEP` randomized padding, Base64 transport encoding, SHA-256 + `pkcs1_15` digital signatures, and non-repudiation.
+- **Execution**: Run `.\.venv\Scripts\python.exe Labs\Lab6\rsa_lab.py` on Windows host (`.venv`, Python 3.15.1 + `pycryptodome 4.4.0`; no VMs required) to generate 2048-bit PEM keys, encrypt/decrypt plaintext, and generate/verify SHA-256 digital signatures with tampering detection.
+- **Required Deliverables** (tracked in [`lab6_notes_template.md`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab6/Deliverables/lab6_notes_template.md)):
+  - Generated keys: `private_key.pem`, `public_key.pem` (in `Labs/Lab6/`).
   - Executable script: `rsa_lab.py`.
-  - Terminal output / screenshot showing all tests passing.
-  - Written answers to the 3 discussion questions.
+  - Terminal screenshots showing `pycryptodome` verification, key generation & PEM headers, encryption/decryption output, and digital signature valid/tampered verification.
+  - Written answers to the 3 Part 4 discussion questions.
 
 ---
 
