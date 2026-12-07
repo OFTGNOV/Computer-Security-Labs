@@ -13,7 +13,7 @@ Welcome to the **Computer Security Labs** master repository. This repository con
 | [`Labs/Lab3/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab3/README.md) | **SQL Injection (SQLi) with DVWA**           | VirtualBox / Kali Native (DVWA Low)   | Web Browser, MySQL / MariaDB, Information Schema, PHP                            | ✓      |
 | [`Labs/Lab4/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab4/README.md) | **Proxychains for Anonymous Hacking**        | Kali Linux VM                         | `proxychains4`, `tor`, `whois`, `curl`, `firefox-esr`                            | ✓      |
 | [`Labs/Lab5/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab5/README.md) | **Social Engineering & Phishing Simulation** | Kali Linux VM & Client VM (Host-Only) | Social Engineering Toolkit (`setoolkit`), Apache, Browser                        | ✓      |
-| [`Labs/Lab6/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab6/README.md) | **Asymmetric Encryption using RSA**          | Host / `.venv` Python 3               | Python 3, `pycryptodome` (PKCS1_OAEP, SHA-256, PKCS1_v1.5)                       | ▢      |
+| [`Labs/Lab6/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab6/README.md) | **Asymmetric Encryption using RSA**          | Host / `.venv` Python 3               | Python 3, `pycryptodome` (PKCS1_OAEP, SHA-256, PKCS1_v1.5)                       | ✓      |
 
 ---
 
