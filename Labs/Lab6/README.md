@@ -2,11 +2,15 @@
 
 ## 1. Overview & Context
 
-- **Theme**: Public-Key Cryptography, Confidentiality, and Digital Signatures
+- **Institution**: University of Technology, Jamaica — School of Computing & Information Technology (SCIT)
+- **Module**: Computer Security — Lab 6: Asymmetric Encryption using RSA (Rivest–Shamir–Adleman)
+- **Theme**: Public-Key Cryptography, Confidentiality, Integrity & Digital Signatures
 - **Algorithm**: RSA (Rivest–Shamir–Adleman) with 2048-bit modulus
-- **Padding Scheme**: Optimal Asymmetric Encryption Padding (`PKCS1_OAEP`) & `PKCS#1 v1.5` for signatures
-- **Language / Environment**: Python 3 running via repository virtual environment (`.venv`)
-- **Key Library**: `pycryptodome`
+- **Padding & Signature Schemes**: Optimal Asymmetric Encryption Padding (`PKCS1_OAEP`) for encryption & `RSASSA-PKCS1-v1_5` (`pkcs1_15`) + `SHA-256` for digital signatures
+- **Language / Environment**: Python 3.15.1 running natively on Windows host via repository virtual environment (`.venv`) — **No VMs Required**
+- **Key Library**: `pycryptodome` (`4.4.0` pre-installed in `.venv`)
+- **Source Handout**: [`Lab 6 Cryptography with Pictures.docx.pdf`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab6/Lab%206%20Cryptography%20with%20Pictures.docx.pdf)
+- **Deliverables Folder**: [`Labs/Lab6/Deliverables/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab6/Deliverables/) ([`lab6_notes_template.md`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab6/Deliverables/lab6_notes_template.md))
 
 Public-key (asymmetric) cryptography solves the fundamental key distribution problem inherent in symmetric cryptography. By generating a mathematically linked key pair—a **Public Key** for encryption / signature verification and a **Private Key** for decryption / signature signing—parties can establish confidential and authenticated communications without ever sharing secret keys across untrusted channels.
 
@@ -192,7 +196,7 @@ except (ValueError, TypeError):
   3. **Scalability**: In an $N$-person network, RSA requires only $2N$ keys (one public/private pair per entity), whereas symmetric encryption requires $\frac{N(N-1)}{2}$ shared keys.
 - **Disadvantages of RSA**:
   1. **Computational Speed**: RSA involves heavy modular exponentiation with very large integers, making it hundreds to thousands of times slower than hardware-accelerated AES.
-  2. **Data Size Limitations**: RSA can only encrypt data smaller than its modulus size minus padding overhead (e.g. 2048-bit RSA with OAEP can encrypt at most 190 bytes).
+  2. **Data Size Limitations**: RSA can only encrypt data smaller than its modulus size minus padding overhead ($k - 2h_{\text{Len}} - 2$). For a 2048-bit ($256$-byte) key with `PKCS1_OAEP`, the maximum plaintext is **214 bytes** using PyCryptodome's default SHA-1 hash ($256 - 2(20) - 2$) or **190 bytes** when configured with SHA-256 ($256 - 2(32) - 2$).
   3. **Hybrid Solution**: In production protocols (such as TLS/HTTPS), RSA is used only to securely exchange a symmetric AES session key, which then encrypts the bulk payload.
 
 ### Question 2: What happens if the private key is compromised?
@@ -254,7 +258,13 @@ Run the complete lab script using the repository's `.venv`:
 
 ## 8. Required Deliverables Checklist
 
-- [ ] **Generated Key Files**: `private_key.pem` and `public_key.pem` in `Labs/Lab6/`.
-- [ ] **Executable Code**: Complete `rsa_lab.py` script.
-- [ ] **Terminal Output / Screenshot**: Output showing key generation, Base64 ciphertext, successful plaintext recovery, and digital signature verification.
-- [ ] **Discussion Answers**: Answers to the 3 questions in Section 6.
+Save all screenshots in [`Labs/Lab6/Deliverables/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab6/Deliverables/) and log your observed outputs in [`lab6_notes_template.md`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab6/Deliverables/lab6_notes_template.md):
+
+- [ ] **Executable Code**: Complete `rsa_lab.py` script in `Labs/Lab6/` (single sequential script or separate Part 1–3 & Sign scripts).
+- [ ] **Generated Key Files**: `private_key.pem` (~1,678 bytes) and `public_key.pem` (450 bytes) in `Labs/Lab6/`.
+- [ ] `01_step1b_pycryptodome_verify.png` — **Step 1b**: `.venv` verification outputting `PyCryptodome loaded successfully!`.
+- [ ] `02_part1_rsa_keygen_and_pem_files.png` — **Part 1**: Key pair generation confirmation, file listing, and PEM headers.
+- [ ] `03_part2_part3_encrypt_decrypt_output.png` — **Parts 2 & 3**: `PKCS1_OAEP` Base64 ciphertext output and exact plaintext decryption recovery.
+- [ ] `04_part5_digital_signature_valid_and_tampered.png` — **Page 6 Challenge (Sign a Message)**: SHA-256 signature verification (`The signature is valid.`) and tamper detection (`The signature is not valid.`).
+- [ ] `05_full_rsa_lab_end_to_end_run.png` — **End-to-End Run** *(Optional / Recommended)*: Full consolidated terminal run of `.\.venv\Scripts\python.exe Labs\Lab6\rsa_lab.py`.
+- [ ] **Discussion Answers**: Written answers to the 3 discussion questions in Part 4 (Section 6 above).
