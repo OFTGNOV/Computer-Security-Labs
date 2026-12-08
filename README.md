@@ -1,6 +1,6 @@
 # Computer Security Labs — Master Repository & Delivery Guide
 
-Welcome to the **Computer Security Labs** master repository. This repository contains the code, data, installation artifacts, configuration guides, and converted laboratory manuals for all six computer security labs.
+Welcome to the **Computer Security Labs** master repository. This repository contains the code, data, installation artifacts, configuration guides, and converted laboratory manuals for all seven computer security labs.
 
 ---
 
@@ -14,6 +14,7 @@ Welcome to the **Computer Security Labs** master repository. This repository con
 | [`Labs/Lab4/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab4/README.md) | **Proxychains for Anonymous Hacking**        | Kali Linux VM                         | `proxychains4`, `tor`, `whois`, `curl`, `firefox-esr`                            | ✓      |
 | [`Labs/Lab5/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab5/README.md) | **Social Engineering & Phishing Simulation** | Kali Linux VM & Client VM (Host-Only) | Social Engineering Toolkit (`setoolkit`), Apache, Browser                        | ✓      |
 | [`Labs/Lab6/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/Lab6/README.md) | **Asymmetric Encryption using RSA**          | Host / `.venv` Python 3               | Python 3, `pycryptodome` (PKCS1_OAEP, SHA-256, PKCS1_v1.5)                       | ✓      |
+| [`Labs/lab7/`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/lab7/README.md) | **Vulnerability Assessment Tool Comparison** | Kali Linux VM & Metasploitable 2 VM   | OpenVAS (GVM), Nessus Essentials, Nikto, Nmap NSE (`vuln`), Wapiti               | ✓      |
 
 ---
 
@@ -37,10 +38,10 @@ Welcome to the **Computer Security Labs** master repository. This repository con
 
 To complete all offensive and defensive labs, ensure the following VMs are prepared on your hypervisor:
 
-1. **Kali Linux VM** (Used in Labs 2, 4, 5, and optionally 3):
+1. **Kali Linux VM** (Used in Labs 2, 4, 5, 7, and optionally 3):
    
    - Pre-installed with penetration testing suites.
-   - Packages to install: `tor`, `proxychains4`, `python3-impacket`, `set` (SET).
+   - Packages to install: `tor`, `proxychains4`, `python3-impacket`, `set` (SET), `openvas`/`gvm`, Nessus Essentials (`.deb`), `nikto`, `nmap`, `wapiti`.
 
 2. **Ubuntu Linux VM (22.04 LTS)** (Used in Lab 2):
    
@@ -57,6 +58,10 @@ To complete all offensive and defensive labs, ensure the following VMs are prepa
      ```bash
      sudo apt update && sudo apt install -y dvwa && sudo dvwa-start
      ```
+
+5. **Metasploitable 2 VM** (Used in Lab 7):
+
+   - Intentionally vulnerable Linux VM (`Metasploitable.vmdk`, login `msfadmin` / `msfadmin`), strictly attached to an isolated VirtualBox Host-Only or NAT Network (never Bridged).
 
 ### 3. Security Tools Catalog & Host Utilities
 
@@ -121,6 +126,14 @@ All tools and environment requirements are documented in the [Tools Directory Ca
   - Executable script: `rsa_lab.py`.
   - Terminal screenshots showing `pycryptodome` verification, key generation & PEM headers, encryption/decryption output, and digital signature valid/tampered verification.
   - Written answers to the 3 Part 4 discussion questions.
+
+### [Lab 7: Vulnerability Assessment Tool Comparison](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/lab7/README.md)
+
+- **Core Concept**: Open-source vs. commercial vulnerability scanning (OpenVAS/GVM vs. Nessus Essentials), complementary web/network scanning (Nikto, Nmap NSE, Wapiti), false positives/negatives, and risk-prioritized mitigation planning.
+- **Execution**: Deploy Metasploitable 2 alongside Kali Linux on an isolated VirtualBox network, run OpenVAS (`Full and Fast`) and Nessus Essentials (`Basic Network Scan`) sequentially while monitoring duration and resource usage, then run Nikto (`:80`), Nmap `--script vuln` (`CVE-2011-2523`), and Wapiti (`/mutillidae/`).
+- **Required Deliverables** (tracked in [`lab7_notes_template.md`](file:///d:/Dev/Projects/Computer-Security-Labs/Labs/lab7/Deliverables/lab7_notes_template.md)):
+  - Screenshots of target discovery, OpenVAS & Nessus configuration, resource usage/timing, vulnerability results, Nikto output, Nmap NSE `vuln` output, and Wapiti scan/HTML report.
+  - Comparative analysis (OpenVAS vs. Nessus), prioritized mitigation strategies, and written answers to all 4 Debriefing Discussion Points.
 
 ---
 
